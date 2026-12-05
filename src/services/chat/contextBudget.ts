@@ -19,13 +19,13 @@ export const estimateContext = (value: unknown): number =>
 
 /** Keep whole recent rounds. Move the cutoff in batches to avoid shifting cache prefixes every turn. */
 export function selectRecentRounds<T>(rounds: T[], costs: number[], budget: number): T[] {
-  if (budget <= 0) return []
+  if (budget <= 0) { return [] }
   const total = costs.reduce((a, b) => a + b, 0)
-  if (total <= budget) return rounds
+  if (total <= budget) { return rounds }
   const batch = Math.max(1, Math.floor(budget / 10))
   const discard = Math.ceil((total - budget) / batch) * batch
   let removed = 0
   let i = 0
-  while (i < rounds.length && removed < discard) removed += costs[i++]
+    while (i < rounds.length && removed < discard) { removed += costs[i++] }
   return rounds.slice(i)
 }
