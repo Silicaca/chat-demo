@@ -1,3 +1,4 @@
+import { estimateContext, getContextBudget, selectRecentRounds } from './contextBudget.js'
 import type {
   AssistantBlockParam,
   FileBlockParam,
@@ -316,7 +317,19 @@ export const toRequestMessages = (
       previousReminder = reminder
     }
   }
-  for (const [user, reply] of getContextRounds(history)) {
+  const rounds = getContextRounds(history)
+  const budget = getContextBudget()
+  // Keep the initial exchange as a stable anchor when small enough; never alter saved history.
+  const cost = ([user, reply]: [UserMessage, AssistantMessage]) =>
+    estimateContext([toUserParam(user), toAssistantParam(reply), reply.latestReminder])
+  const costs = budget ? rounds.map(cost) : []
+  const reserve = estimateContext([toUserParam(question), latestReminder, prefix?.prefix ? toAssistantParam(prefix, true, thinking) : null]) + 4096
+  const available = Math.max(0, budget - reserve)
+  const keepAnchor = budget > 0 && rounds.length > 0 && costs[0] <= Math.min(10000, available / 5)
+  const selected = budget === 0 ? rounds : keepAnchor
+    ? [rounds[0], ...selectRecentRounds(rounds.slice(1), costs.slice(1), available - costs[0])]
+    : selectRecentRounds(rounds, costs, available)
+  for (const [user, reply] of selected) {
     // 历史提问没有文字、附件也都没有 serverId 时，提问为空，连同回答一起省略。
     if (!user.content && toFileBlocks(user.files).length === 0) {
       continue

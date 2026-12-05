@@ -138,6 +138,18 @@ export const AssistantMessage = memo(function AssistantMessage({
           </span>
         </div>
       ) : null}
+      {!streaming && message.usage ? (
+        <details style={{ fontSize: 12, opacity: 0.8, marginTop: 8 }}>
+          <summary>Token 用量 · {message.model ?? '未知模型'} · 输出 {message.usage.output_tokens.toLocaleString()}</summary>
+          <div>未命中输入：{message.usage.input_tokens.toLocaleString()}</div>
+          <div>缓存写入：{message.usage.cache_creation_input_tokens.toLocaleString()}</div>
+          <div>缓存命中：{message.usage.cache_read_input_tokens.toLocaleString()}</div>
+          <div>输出：{message.usage.output_tokens.toLocaleString()}</div>
+          <div>缓存命中比例：{((100 * message.usage.cache_read_input_tokens) / Math.max(1, message.usage.input_tokens + message.usage.cache_creation_input_tokens + message.usage.cache_read_input_tokens)).toFixed(1)}%</div>
+          <div>深度思考：{message.thinking === undefined ? '未知' : message.thinking ? '开启' : '关闭'}</div>
+          <div>仅最近一次请求；续写或重试费用不累计。实际金额以平台账单为准。</div>
+        </details>
+      ) : null}
       {streaming ? null : (
         <div className={styles.bottom}>
           <BranchSwitcher versions={versions} disabled={busy} onSelect={onSelectVersion} />
