@@ -1,3 +1,4 @@
+import { contextBudgetOptions, getContextBudget, setContextBudget } from '../../services/chat/contextBudget.js'
 import clsx from 'clsx'
 import { useRef, useState, type ReactNode } from 'react'
 import {
@@ -106,6 +107,7 @@ const SettingsContent = ({
               <LocaleSetting />
               <TtsVoiceSetting />
               <LocationSetting />
+              <ContextBudgetSetting />
             </>
           ) : (
             <>
@@ -607,4 +609,18 @@ const ExportHistory = ({ disabled }: { disabled: boolean }) => {
       }
     />
   )
+}
+
+const ContextBudgetSetting = () => {
+  const [budget, setBudget] = useState(getContextBudget)
+  return <div style={{ padding: '12px 0' }}>
+    <label>API 历史上下文预算（保守估算） <select value={budget} onChange={(e) => {
+      const n = Number(e.target.value)
+      setContextBudget(n)
+      setBudget(n)
+    }}>
+      {contextBudgetOptions.map(n => <option key={n} value={n}>{n ? `${n / 10000} 万` : '原版（不限）'}</option>)}
+    </select></label>
+    <div>仅限制发送给 API 的历史，不删除本地记录；实际 Token 以 API 用量为准。</div>
+  </div>
 }
